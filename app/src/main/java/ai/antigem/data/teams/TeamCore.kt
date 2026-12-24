@@ -13,6 +13,7 @@ import ai.antigem.data.teams.run.Persona
 import ai.antigem.data.teams.safety.TeamNeeds
 import ai.antigem.data.teams.store.TeamFiles
 import ai.antigem.data.teams.chats.ChatRouter as ChatRouterOrder
+import ai.antigem.data.teams.chats.ProjectLink
 import ai.antigem.data.teams.store.TeamsDb
 import ai.antigem.data.teams.store.TeamWorkStore
 import ai.antigem.domain.model.AgentKind
@@ -150,6 +151,7 @@ object TeamCore {
         _members.value = files.listMembers()
         _teams.value = files.listTeams()
         _company.value = files.readCompany()
+        ProjectLink.refresh()
         bump()
     }
 
@@ -159,6 +161,7 @@ object TeamCore {
         val (all, listed) = db.allNativeIds()
         HiddenChats.set(all, listed, files.readCompany().showTeamChatsInList)
         listedMembers = db.listedMembers()
+        ProjectLink.refresh()
         bump()
     }
 
@@ -547,8 +550,47 @@ object TeamCore {
     }
 
     fun deleteChat(chatId: String) {
+        ProjectLink.forget(chatId)
         workStore.deleteChat(chatId)
         db.deleteChat(chatId)
+        ProjectLink.refresh()
+        bump()
+    }
+
+    /** The team chat that works in the user's own chat [nativeId] (null: no team works there). */
+    fun chatOfNative(nativeId: String): TeamChat? = if (attached) ProjectLink.chatOf(nativeId) else null
+
+    /** [teamId]'s chat: the one its members answer in. */
+    fun teamChat(teamId: String): TeamChat? =
+        if (!attached) null else db.chats().firstOrNull { it.kind == ChatKind.TEAM && it.teamId == teamId }
+
+    /**
+     * Chat ⋮ → "Add a team to this chat…": the team's chat starts working in the user's own chat [conv] from now on
+     * (docs/teams/03-conversations.md § A team in a project chat). Its agent answers there under its own name, the
+     * members answer here, and the transcript is one.
+     */
+    fun bindTeamToChat(conv: ai.antigem.domain.model.Conversation, teamId: String): Result<TeamChat> = runCatching {
+        check(attached) { "Teams is not ready yet" }
+        require(conv.agent != AgentKind.LOCAL) { ai.antigem.i18n.L.teams.picker.chooseSupportedAgent }
+        val chat = teamChat(teamId) ?: error("That team has no chat yet")
+        chatOfNative(conv.id)?.takeIf { it.id != chat.id }?.let { error("\"${it.title}\" already works in this chat") }
+        val bound = chat.copy(nativeChatId = conv.id, projectAgent = conv.agent.name,
+            projectName = ai.antigem.data.teams.health.MemberHealth.agentName(conv.agent), updatedAt = System.currentTimeMillis())
+        db.putChat(bound)
+        db.addActivity("team", "\"${bound.title}\" works in the chat \"${conv.title.take(40)}\"", teamId = teamId, chatId = bound.id)
+        ProjectLink.refresh()
+        ProjectLink.importHistory(bound, conv)
+        bump()
+        bound
+    }
+
+    /** Chat ⋮ → "Remove the team from this chat": the lines stay, the project agent stops being a speaker there. */
+    fun unbindProject(chatId: String) {
+        val chat = db.chat(chatId) ?: return
+        if (chat.nativeChatId == null) return
+        db.putChat(chat.copy(nativeChatId = null, projectAgent = null, projectName = ""))
+        ProjectLink.forget(chatId)
+        ProjectLink.refresh()
         bump()
     }
 

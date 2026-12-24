@@ -93,6 +93,7 @@ import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -131,6 +132,7 @@ import ai.antigem.data.teams.Member
 import ai.antigem.data.teams.TeamChat
 import ai.antigem.data.teams.TeamCore
 import ai.antigem.data.teams.chats.ChatEngine
+import ai.antigem.data.teams.chats.ProjectLink
 import ai.antigem.data.teams.health.MemberHealth
 import ai.antigem.i18n.L
 import ai.antigem.theme.AppColors
@@ -221,8 +223,12 @@ private fun TeamChatHost(
         ChatKind.SIDE -> L.teams.drawer.sideChats
         else -> L.teams.drawer.groupLabel
     }
+    // a team that works in one of the user's own chats: its agent is a speaker here too
+    val project = chat.projectName.takeIf { chat.nativeChatId != null && it.isNotBlank() }
     val subtitle = listOfNotNull(
-        kind, if (members.size == 1) L.teams.teamChat.oneMember else L.teams.teamChat.membersCount(members.size),
+        kind,
+        project?.let { L.teams.teamChat.withProjectAgent(it) },
+        if (members.size == 1) L.teams.teamChat.oneMember else L.teams.teamChat.membersCount(members.size),
         L.teams.drawer.muted.takeIf { muted }
     ).joinToString(" · ")
 
@@ -267,6 +273,10 @@ private fun TeamChatHost(
                     if (onOpenDrawer != null) ChatMenuRow(L.teams.teamChat.openTeamsHub, Icons.Outlined.Groups) {
                         close()
                         TeamsNav.open()
+                    }
+                    if (chat.nativeChatId != null) ChatMenuRow(L.teams.teamChat.removeTheProjectChat, Icons.Outlined.Close) {
+                        close()
+                        TeamCore.unbindProject(chatId)
                     }
                     if (chat.kind != ChatKind.TEAM) {
                         ChatMenuDivider()
@@ -612,7 +622,7 @@ internal fun TeamChatContent(
                         CompositionLocalProvider(LocalChatType provides ChatType.answer) {
                             val prev = lines.getOrNull(index - 1)
                             val grouped = prev != null && prev.speaker == line.speaker && line.createdAt - prev.createdAt in 0L..180_000L
-                            LineRow(line, lines, grouped, onWork = { work = it }, onReply = { replySeq = line.seq })
+                            LineRow(line, lines, grouped, project = chat.projectName, onWork = { work = it }, onReply = { replySeq = line.seq })
                         }
                     }
                     if (!latest) item("newer") {
@@ -1008,15 +1018,35 @@ private fun TeamChatEmptyState(
     }
 }
 
+/** The project chat's own agent in a team transcript: the agent's mark, not a member's face. */
+@Composable
+private fun ProjectFace(size: androidx.compose.ui.unit.Dp) {
+    Box(
+        modifier = Modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(Icons.Outlined.Terminal, contentDescription = null, tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(size * 0.55f))
+    }
+}
+
 private fun speakerName(l: ChatLine) = when (l.speaker) {
     "user" -> "you"
     "core" -> "AntiGem"
+    ProjectLink.SPEAKER -> TeamCore.chat(l.chatId)?.projectName?.ifBlank { null } ?: L.teams.teamChat.theProjectAgent
     else -> TeamCore.member(l.speaker)?.name ?: L.teams.teamChat.aFormerMember
 }
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
-private fun LineRow(l: ChatLine, all: List<ChatLine>, grouped: Boolean, onWork: (WorkTarget) -> Unit, onReply: () -> Unit) {
+private fun LineRow(
+    l: ChatLine,
+    all: List<ChatLine>,
+    grouped: Boolean,
+    project: String,
+    onWork: (WorkTarget) -> Unit,
+    onReply: () -> Unit
+) {
     var menu by remember { mutableStateOf(false) }
     var showActions by remember { mutableStateOf(false) }
     var tellWrong by remember { mutableStateOf(false) }
@@ -1139,14 +1169,21 @@ private fun LineRow(l: ChatLine, all: List<ChatLine>, grouped: Boolean, onWork: 
 
         else -> {
             val m = TeamCore.member(l.speaker)
-            val agentColor = m?.agentKind?.accent() ?: MaterialTheme.colorScheme.primary
+            // the project chat's own agent: a speaker of this chat, under the name it was bound with
+            val isProject = l.speaker == ProjectLink.SPEAKER
+            val who = if (isProject) project.ifBlank { L.teams.teamChat.theProjectAgent }
+                else m?.name ?: L.teams.teamChat.aFormerMember
+            val agentColor = if (isProject) MaterialTheme.colorScheme.primary
+                else m?.agentKind?.accent() ?: MaterialTheme.colorScheme.primary
             Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 24.dp,
                 top = if (grouped) 2.dp else 12.dp, bottom = 2.dp)) {
-                if (!grouped && m != null) MemberFace(m, 32.dp) else Spacer(Modifier.width(32.dp))
+                if (!grouped && m != null) MemberFace(m, 32.dp)
+                else if (!grouped && isProject) ProjectFace(32.dp)
+                else Spacer(Modifier.width(32.dp))
                 Spacer(Modifier.width(8.dp))
                 Box(Modifier.weight(1f)) {
                     Column(Modifier.widthIn(max = 520.dp)) {
-                        if (!grouped) Text(m?.name ?: L.teams.teamChat.aFormerMember,
+                        if (!grouped) Text(who,
                             modifier = Modifier.padding(start = 6.dp, bottom = 3.dp),
                             style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
                             color = agentColor, maxLines = 1, overflow = TextOverflow.Ellipsis)

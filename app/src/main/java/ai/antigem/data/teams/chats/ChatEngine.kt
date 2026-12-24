@@ -48,9 +48,12 @@ object ChatEngine {
 
     // ------------------------------------------------------------------ the user
 
-    /** The user writes in [chatId] (a group, team chat, or a side chat they joined). */
+    /**
+     * The user writes in [chatId] (a group, team chat, or a side chat they joined). [nativeId] is the message's own id in
+     * the project chat the team works in, when it was written there (see [ProjectLink]).
+     */
     @Synchronized
-    fun postUser(chatId: String, text: String, replyTo: Long? = null) {
+    fun postUser(chatId: String, text: String, replyTo: Long? = null, nativeId: String? = null) {
         val chat0 = c.db.chat(chatId) ?: return
         val chat = if (chat0.kind == ChatKind.SIDE) chat0.copy(kind = ChatKind.GROUP, hostId = chat0.memberIds.firstOrNull()).also { c.db.putChat(it) } else chat0
         // "/task @Raj fix the login": a task for that member (or the host), its card in this chat
@@ -71,7 +74,7 @@ object ChatEngine {
             _queued.value = _queued.value + (chatId to (_queued.value[chatId].orEmpty() + text))
             return
         }
-        startRound(chat, text, replyTo)
+        startRound(chat, text, replyTo, nativeId)
     }
 
     fun dropQueued(chatId: String, index: Int) {
@@ -80,13 +83,15 @@ object ChatEngine {
         _queued.value = _queued.value + (chatId to list)
     }
 
-    private fun startRound(chat: TeamChat, text: String, replyTo: Long?) {
-        val seq = c.db.addLine(ChatLine(chatId = chat.id, speaker = "user", text = text, replyTo = replyTo))
+    private fun startRound(chat: TeamChat, text: String, replyTo: Long?, nativeId: String? = null) {
+        val seq = c.db.addLine(ChatLine(chatId = chat.id, speaker = "user", text = text, replyTo = replyTo, nativeId = nativeId))
         c.db.putChat(chat.copy(lastReadSeq = seq, updatedAt = System.currentTimeMillis()))
         val replied = replyTo?.let { r -> c.db.line(r) }?.takeIf { it.chatId == chat.id }
         val replySpeaker = replied?.speaker
         // a reply that starts like a correction is feedback for that member (docs/teams/05-growth.md)
         if (replied != null && c.member(replied.speaker) != null) ai.antigem.data.teams.growth.Growth.onChatReply(chat, replied, text)
+        // a chat that is also one of the user's own chats: its agent answers there too, under its own name
+        ProjectLink.onUserSpoke(chat, seq, text, fromProject = nativeId != null)
         val pick = ChatRouter.pick(chat, text, replySpeaker, c.members.value, c.teams.value) { id -> unavailable(id) }
         pick.notes.forEach { note(chat.id, it, seq) }
         val round = Round(chat.id, seq, pick.everyone, pick.responders.toSet())

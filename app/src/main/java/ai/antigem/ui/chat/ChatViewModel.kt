@@ -1546,6 +1546,14 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     val messages: StateFlow<List<ChatMessage>> =
         screenFeed.map { it.messages }.stateIn(viewModelScope, SharingStarted.Eagerly, screenFeed.value.messages)
 
+    init {
+        // a team that works in the chat on screen hears what the user says there and shows what its agent answers
+        // (docs/teams/03-conversations.md § A team in a project chat); nothing happens for a chat without a team
+        viewModelScope.launch(Dispatchers.IO) {
+            messages.collect { list -> runCatching { ai.antigem.data.teams.chats.ProjectLink.observe(list) } }
+        }
+    }
+
     /** The chat on screen is loading (see [screenFeed]). */
     val isLoadingConversation: StateFlow<Boolean> =
         screenFeed.map { it.loading }.stateIn(viewModelScope, SharingStarted.Eagerly, screenFeed.value.loading)

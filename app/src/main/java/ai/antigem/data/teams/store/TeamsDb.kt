@@ -70,6 +70,15 @@ class TeamsDb(context: Context, file: File) : SQLiteOpenHelper(context, file.abs
             db.execSQL("ALTER TABLE lines ADD COLUMN workMs INTEGER NOT NULL DEFAULT 0")
             db.execSQL("CREATE INDEX chat_sessions ON sessions(chatId, archived, createdAt DESC, id)")
         }
+        // v9: a team chat can live in one of the user's own chats (docs/teams/03-conversations.md § A team in a project
+        // chat); lines remember the project message they came from, so a re-read never adds the same words twice.
+        if (9 in upgrades) {
+            db.execSQL("ALTER TABLE chats ADD COLUMN nativeChatId TEXT")
+            db.execSQL("ALTER TABLE chats ADD COLUMN projectAgent TEXT")
+            db.execSQL("ALTER TABLE chats ADD COLUMN projectName TEXT")
+            db.execSQL("ALTER TABLE lines ADD COLUMN nativeId TEXT")
+            db.execSQL("CREATE INDEX lines_native ON lines(chatId, nativeId)")
+        }
     }
 
     internal fun chatSessions(chatId: String, offset: Int, limit: Int): List<TeamSession> =
@@ -146,6 +155,7 @@ class TeamsDb(context: Context, file: File) : SQLiteOpenHelper(context, file.abs
             put("id", c.id); put("kind", c.kind); put("title", c.title); put("memberIds", c.memberIds.joinToString(","))
             put("hostId", c.hostId); put("teamId", c.teamId); put("mutedUntil", c.mutedUntil); put("notifyMode", c.notifyMode)
             put("lastReadSeq", c.lastReadSeq); put("holds", c.holds.joinToString(","))
+            put("nativeChatId", c.nativeChatId); put("projectAgent", c.projectAgent); put("projectName", c.projectName)
             put("createdAt", c.createdAt); put("updatedAt", c.updatedAt)
         }, SQLiteDatabase.CONFLICT_REPLACE)
     }
@@ -182,11 +192,28 @@ class TeamsDb(context: Context, file: File) : SQLiteOpenHelper(context, file.abs
         writableDatabase.delete("chats", "id = ?", arrayOf(id))
     }
 
+    /** The chat that works in the user's own chat [nativeChatId] (null: no team works there). */
+    fun chatByNative(nativeChatId: String): ai.antigem.data.teams.TeamChat? =
+        readableDatabase.query("chats", null, "nativeChatId = ?", arrayOf(nativeChatId), null, null, null)
+            .use { c -> if (c.moveToNext()) chatOf(c) else null }
+
+    /** The project messages already in [chatId]'s lines. */
+    fun lineNativeIds(chatId: String): Set<String> =
+        readableDatabase.rawQuery("SELECT nativeId FROM lines WHERE chatId = ? AND nativeId IS NOT NULL", arrayOf(chatId))
+            .use { c -> generateSequence { if (c.moveToNext()) c.getString(0) else null }.toSet() }
+
+    /** Records the project message a line came from (see [ai.antigem.data.teams.chats.ProjectLink]). */
+    fun setLineNative(seq: Long, nativeId: String) {
+        writableDatabase.update("lines", ContentValues().apply { put("nativeId", nativeId) }, "seq = ?", arrayOf(seq.toString()))
+    }
+
     private fun chatOf(c: Cursor) = ai.antigem.data.teams.TeamChat(
         id = c.str("id"), kind = c.str("kind"), title = c.str("title"),
         memberIds = c.str("memberIds").split(',').filter { it.isNotBlank() }, hostId = c.strOrNull("hostId"), teamId = c.strOrNull("teamId"),
         mutedUntil = c.long("mutedUntil"), notifyMode = c.strOrNull("notifyMode") ?: "default", lastReadSeq = c.long("lastReadSeq"),
         holds = (c.strOrNull("holds") ?: "").split(',').filter { it.isNotBlank() }.toSet(),
+        nativeChatId = c.strOrNull("nativeChatId"), projectAgent = c.strOrNull("projectAgent"),
+        projectName = c.strOrNull("projectName") ?: "",
         createdAt = c.long("createdAt"), updatedAt = c.long("updatedAt")
     )
 
@@ -194,7 +221,7 @@ class TeamsDb(context: Context, file: File) : SQLiteOpenHelper(context, file.abs
     fun addLine(l: ai.antigem.data.teams.ChatLine): Long = writableDatabase.insert("lines", null, ContentValues().apply {
         put("chatId", l.chatId); put("speaker", l.speaker); put("text", l.text); l.replyTo?.let { put("replyTo", it) }
         put("mentions", l.mentions.joinToString(",")); put("digest", l.digest); put("taskRef", l.taskRef); put("reactions", l.reactions)
-        put("workSession", l.workSession); put("workMs", l.workMs)
+        put("workSession", l.workSession); put("workMs", l.workMs); l.nativeId?.let { put("nativeId", it) }
         put("level", l.level); l.round?.let { put("round", it) }; put("createdAt", l.createdAt)
     })
 
@@ -221,7 +248,7 @@ class TeamsDb(context: Context, file: File) : SQLiteOpenHelper(context, file.abs
         replyTo = c.getColumnIndexOrThrow("replyTo").let { i -> if (c.isNull(i)) null else c.getLong(i) },
         mentions = (c.strOrNull("mentions") ?: "").split(',').filter { it.isNotBlank() }, digest = c.strOrNull("digest"),
         taskRef = c.strOrNull("taskRef"), reactions = c.strOrNull("reactions"), level = c.int("level"),
-        workSession = c.strOrNull("workSession"), workMs = c.long("workMs"),
+        workSession = c.strOrNull("workSession"), workMs = c.long("workMs"), nativeId = c.strOrNull("nativeId"),
         round = c.getColumnIndexOrThrow("round").let { i -> if (c.isNull(i)) null else c.getLong(i) }, createdAt = c.long("createdAt")
     )
 
@@ -504,7 +531,7 @@ class TeamsDb(context: Context, file: File) : SQLiteOpenHelper(context, file.abs
     private fun Cursor.long(col: String): Long = getLong(getColumnIndexOrThrow(col))
 
     companion object {
-        const val VERSION = 8
+        const val VERSION = 9
 
         val SCHEMA_V1 = listOf(
             """CREATE TABLE chats (id TEXT PRIMARY KEY, kind TEXT NOT NULL, title TEXT, memberIds TEXT NOT NULL, hostId TEXT,

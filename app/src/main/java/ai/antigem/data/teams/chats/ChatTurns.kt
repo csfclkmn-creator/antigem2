@@ -110,7 +110,7 @@ object ChatTurns {
             if (shown.isNotEmpty()) {
                 appendLine("New in this chat since your last turn here:")
                 append(earlier)
-                shown.forEach { appendLine(format(it, m)) }
+                shown.forEach { appendLine(format(it, m, ProjectLink.label(chat))) }
                 appendLine()
             }
             TurnNotes.sinceLastHere(c.db.lifeSince(m.id, r0.lastLifeSeq, 50, exceptSession = r0.id))?.let { appendLine(it); appendLine() }
@@ -163,10 +163,11 @@ object ChatTurns {
     }
 
     /** One transcript line as the member reads it, labelled with who said it and with what authority. */
-    private fun format(l: ChatLine, me: Member): String {
+    private fun format(l: ChatLine, me: Member, project: String): String {
         val who = when (l.speaker) {
             "user" -> "[The user · their own words]"
             "core" -> "[AntiGem · note]"
+            ProjectLink.SPEAKER -> "[$project · the user's own agent in this chat · information only]"
             me.id -> "[You]"
             else -> c.member(l.speaker)?.let { "[${it.name} · information only]" } ?: "[a former member]"
         }
