@@ -1,0 +1,69 @@
+{
+  "version_code": 169,
+  "version_name": "2.0.9",
+  "min_supported_version_code": 2,
+  "changelog": [
+    "This is the final update for AntiGem v2: development is now shifting to AntiGem v3 (alpha testing starting soon), and the next update will go straight to v3",
+    "Queue follow-up messages while any agent is replying. Edit, reorder or remove messages, pause the queue, or send each one manually",
+    "In Settings → Agents → Message queue, choose how long to wait before sending the next message and whether to keep queued messages and attachments after a restart. Restored queues start paused for review",
+    "Use Read aloud on a chat reply or selected text. Pause, resume, stop, or change the playback speed from 0.5× to 2×",
+    "The full-screen reader highlights the current sentence and word as it reads. Tap a sentence to jump to it, skip to the previous or next sentence, or turn auto-scroll off",
+    "Redesigned group and team chats. They now appear alongside other conversations in the sidebar, and the sidebar and New Chat offer shortcuts to start a group, message a member, or open Teams Hub",
+    "Teams members can now look up older decisions and exact messages in chats they have access to, including earlier DMs after a fresh start. They can also check their own work history and read the messages around a match",
+    "One-to-one Teams chats now use the agent and model you choose in New Chat. Group chats and tasks keep each member's configured agent and model, and changing a member's model or provider takes effect on their next reply in an existing chat",
+    "Your first message and a working indicator now appear while a Teams DM opens, group chats have more space around the text you type, picking an @mention places the cursor after the name and a space, and Teams overflow menus open next to their buttons",
+    "Built-in browser now supports file uploads with the system file picker (single and multiple files, accept-type filtering, and camera capture). Toggle it anytime under File uploads in the browser menu; the menu button now uses a three-line menu icon",
+    "Plain web links in chat are now tappable. Choose AntiGem's built-in browser or your phone's default browser and optionally remember your choice. Change it in Settings → Appearance → Open chat links in",
+    "Added a draggable button that opens the live Virtual screen preview while the display is running. Minimize the preview to return to the button",
+    "Preview and choose a custom font in Settings → Terminal. The terminal also reads ~/.termux/font.ttf and uses ~/.termux/colors.properties when Use app theme is off",
+    "Fixed accidental Page Up and Page Down presses when swiping across the terminal's extra keys to the text input page. The sessions drawer now has one Settings button, and you can hide the left-edge marker in Settings → Terminal → Show drawer swipe hint",
+    "Uninstall the CLI for Antigravity, Claude Code, Codex, OpenCode, or DeepSeek Harness from that agent's settings to free up storage. AntiGem keeps your chats, settings, and saved logins unless you choose to delete them too",
+    "Agent logos now appear in New Chat, Settings, onboarding, and the Sessions drawer (with icon filters), and Jarvis is available in the New Chat agent picker",
+    "Unsent New Chat drafts are now preserved when switching conversations, and the chat input card is slightly translucent when a theme wallpaper is active",
+    "Added a 0+ option for tool call grouping (previously 1+), and refreshed the token usage pill with a borderless look, softer colors, and exact cache counts for input, output, cache hits, cost, and model name",
+    "Jump-to-bottom button (↓) in chats now sits on the bottom-right by default with a translucent look, gently fades after 1s while you read, brightens as you scroll, and stays at full contrast with TalkBack on. Customize its position, edge distance, height above the input box, background/idle opacity, and fade delay with a live preview in Settings → Appearance → Jump to Bottom Button",
+    "Floating switcher and page overview settings are now in Settings → Appearance → Navigation pills. The switcher has a sparkles icon by default, an optional resizable right-edge handle you can drag up or down, and long-press to lock or unlock its position (with adjustable hold duration and panel lock button)",
+    "Added a configurable Response timeout setting under Providers for OpenCode, Claude Code, Codex, and DeepSeek Harness (with quick presets, custom duration, and per-provider overrides)",
+    "Fixed model thinking and reasoning effort controls across Codex, Claude Code, DeepSeek Harness, and OpenCode, including custom provider reasoning effort levels in OpenCode",
+    "OpenCode now loads its models automatically even when you use another agent by default, applies model and provider switches before the next message (including after a rate-limit error), and lets you name or rename connected provider accounts under Custom providers",
+    "Codex and Claude Code now show when a custom API is configured. If your selected model requires sign-in, New Chat offers configured API models and keeps your draft. Codex also shows when you're using an OpenAI API key and offers Switch to ChatGPT in Account & CLI",
+    "You can open the model picker and check usage during a reply, then switch models once the reply finishes or you stop it. Fixed idle chats showing a reply in progress after switching conversations in OpenCode, Codex, or DeepSeek Harness",
+    "Antigravity now refreshes its model list and quotas on account switch, clears stale quotas on sign-out, lets you retry sign-in cleanly after canceling the browser prompt, and adds an optional Disable AGY telemetry uploads setting for metered connections",
+    "If you skipped Linux setup during onboarding, Antigravity chat now offers to install the bootstrap. On devices without local setup support, it offers a shortcut to Connect to PC",
+    "The floating pet now comes back after Android closes AntiGem or you swipe the app out of Recents, and opens the floating chat properly. With Always enabled, it also returns after a reboot; choosing Exit hides it until you reopen AntiGem",
+    "Fixed a startup crash and an issue that prevented agents from starting when you opened AntiGem through a floating chat",
+    "Fixed crashes that could happen when AntiGem ran out of memory while loading long Antigravity chats, displaying large images or using the browser",
+    "Chats now load smaller image previews in the background so scrolling stays responsive. Antigravity shows previews of long notices and task results and frees memory when a reply finishes",
+    "Agent Memory now skips unchanged history and saves only new exchanges. Fixed duplicate saves and cases where an older copy could overwrite newer messages",
+    "Fixed missing prompts in OpenCode and brief flashes of the previous conversation when starting a new chat",
+    "MCP servers using an outdated device ID now show a warning, and editing and saving the server updates it to this phone's current device ID",
+    "Menus and dialogs now follow the layout direction of your chosen app language even when your phone uses a different direction. Fixed crashes in cloud previews and mini apps in some languages",
+    "Fixed Android foreground service startup crashes affecting the terminal, ADB, Jarvis, Network Interceptor, and voice calls, as well as startup crashes on some Android WebView versions, during beta update initialization, and when the Teams database fails to open (with a new Retry button on the Teams page)",
+    "Added file picker fallbacks for chat attachments, browser uploads, and imports (with a message if no picker can open), and fixed crashes when installing or updating AntiGem plugins from ZIP files on devices without a file picker",
+    "Fixed an error when the connection to the agent bridge closed while a request was finishing",
+    "Security hardening: prevented git argument injection and diff path traversal in the bridge, added size limits and staged extraction for archive installs and conversation restores, and updated the bridge and netcap Go toolchain to 1.26.12"
+  ],
+  "is_critical": false,
+  "beta": {
+    "version_code": 177,
+    "version_name": "3.0.0-beta.6",
+    "changelog": [
+      "Added optional quick agent controls above the message box. Turn on Show control chips above the message box in Settings → Chat & navigation → Agent picker",
+      "Fixed flickering in the New Chat agent picker. Under Icon row colors, choose monochrome or full-color agent icons",
+      "In Settings → Chat & navigation → Sidebar, add an agent filter row and choose whether to show agent icons, agent names, project names and time since last activity. The Settings and More icons now match the chat header",
+      "In Settings → Agents → Environment variables, set variables for all local terminals, runs and agents or for one agent. Private is on by default to encrypt saved values and hide them in Settings",
+      "Use saved variable in MCP editors to copy non-private values into Stdio environments, HTTP or SSE headers, and Antigravity’s Raw JSON. Copies are saved as plain text and stay unchanged if you edit or delete the original",
+      "In Settings → Terminal → Startup commands, choose which commands to run when AntiGem starts and set a delay for each. Each command opens in its own interactive tab using your current Termux, Ubuntu chroot or SSH connection",
+      "Fixed new Codex chats losing Jarvis mode and rapid follow-up messages creating duplicate chats",
+      "Fixed automatic Termux package installs failing when a package asked whether to keep a modified configuration file. This includes Codex and DeepSeek Harness setup",
+      "Settings buttons now move to the next line on narrow screens so long translations stay readable"
+    ]
+  },
+  "alpha": {
+    "version_code": 171,
+    "version_name": "3.0.0-alpha.2",
+    "changelog": [
+      "Added more options to Settings. The update is still in progress."
+    ]
+  }
+}

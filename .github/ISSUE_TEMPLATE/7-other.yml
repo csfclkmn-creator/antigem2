@@ -1,0 +1,47 @@
+name: 📝 Something else
+description: Only for problems with existing behavior that don’t fit another report form.
+title: ""
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⚠️ **Use this only if you have no other choice.**
+        Use **✨ Improve an existing feature** for every small change request. Issues that fit another form will be **closed**.
+        [New feature and integration requests are paused](https://github.com/antigem/antigem/blob/main/ISSUE_GUIDE.md#feature-requests-are-paused). Please don’t submit them here.
+        Questions ("how do I…?") go to the [WhatsApp community](https://chat.whatsapp.com/IGQX8q9zSVV0RarG70sclV).
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you start
+      options:
+        - label: I read the [issue guide](https://github.com/antigem/antigem/blob/main/ISSUE_GUIDE.md). I understand that missing app versions cause immediate closure and I have 7 days to reply to a request for details.
+          required: true
+        - label: I checked the other templates and none of them fits.
+          required: true
+        - label: I searched the [existing issues](https://github.com/antigem/antigem/issues?q=is%3Aissue) and this is not a duplicate.
+          required: true
+
+  - type: input
+    id: app_version
+    attributes:
+      label: App version
+      description: "Enter the AntiGem version from Settings → About & Info, the crash report or the release you tried to install. Missing versions and answers like 'latest' are closed immediately."
+      placeholder: "2.0.9 (169)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: why_other
+    attributes:
+      label: Why doesn't any other template fit?
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Explain clearly what, when and how. Add screenshots if they help.
+    validations:
+      required: true

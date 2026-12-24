@@ -1,0 +1,53 @@
+{
+ "chat": "All/Read and summarize npm CLI files",
+ "steps": [
+  {
+   "label": "empty app (25 s after cold start)",
+   "java_kb": "17768",
+   "native_kb": "40660",
+   "total_pss_kb": "291122"
+  },
+  {
+   "label": "open (cold)",
+   "perf": [
+    "[DSH session-20712d2f-2ac7-4268-9531-06cf8d6ec846] +0ms tap",
+    "stream 35s: emits=0 (0.0/s, avg convert=-ms) builds=6 (avg build=0.2ms) parses=0 (0.0/s) heap=20MB",
+    "[DSH session-20712d2f-2ac7-4268-9531-06cf8d6ec846] +621ms net dsh transcript tail=40 before=-1 after=-1 size=2171425 fetch=142ms decode=470ms",
+    "[DSH session-20712d2f-2ac7-4268-9531-06cf8d6ec846] +635ms history applied has_more=false",
+    "[DSH session-20712d2f-2ac7-4268-9531-06cf8d6ec846] +860ms emit msgs=40 convert=207ms",
+    "[DSH session-20712d2f-2ac7-4268-9531-06cf8d6ec846] +1326ms rows built msgs=40 rows=701 parses=40 build=372ms",
+    "[DSH session-20712d2f-2ac7-4268-9531-06cf8d6ec846] +1580ms FIRST FRAME rows=566 heap=27MB"
+   ]
+  },
+  {
+   "label": "after open",
+   "java_kb": "37924",
+   "native_kb": "40000",
+   "total_pss_kb": "337558"
+  },
+  {
+   "label": "re-open",
+   "perf": [
+    "[DSH session-20712d2f-2ac7-4268-9531-06cf8d6ec846] +0ms tap",
+    "stream 22s: emits=1 (0.0/s, avg convert=2.1ms) builds=4 (avg build=0.7ms) parses=0 (0.0/s) heap=30MB",
+    "[DSH session-20712d2f-2ac7-4268-9531-06cf8d6ec846] +437ms net dsh transcript tail=40 before=-1 after=-1 size=2171425 fetch=121ms decode=308ms",
+    "[DSH session-20712d2f-2ac7-4268-9531-06cf8d6ec846] +441ms history applied has_more=false",
+    "[DSH session-20712d2f-2ac7-4268-9531-06cf8d6ec846] +553ms emit msgs=40 convert=103ms",
+    "[DSH session-20712d2f-2ac7-4268-9531-06cf8d6ec846] +641ms rows built msgs=40 rows=701 parses=0 build=19ms",
+    "[DSH session-20712d2f-2ac7-4268-9531-06cf8d6ec846] +836ms FIRST FRAME rows=566 heap=33MB"
+   ]
+  },
+  {
+   "label": "after re-open",
+   "java_kb": "40356",
+   "native_kb": "26272",
+   "total_pss_kb": "322104"
+  },
+  {
+   "label": "after 2 scroll passes",
+   "java_kb": "34340",
+   "native_kb": "34076",
+   "total_pss_kb": "322681"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "chat": "Claude/Read each of these files",
+ "steps": [
+  {
+   "label": "empty app (25 s after cold start)",
+   "java_kb": "20100",
+   "native_kb": "39740",
+   "total_pss_kb": "289274"
+  },
+  {
+   "label": "open (cold)",
+   "perf": [
+    "[CLAUDE c64617b9-198d-43a7-862a-03e83846c6bd] +0ms tap",
+    "[CLAUDE c64617b9-198d-43a7-862a-03e83846c6bd] +7ms request history",
+    "stream 35s: emits=0 (0.0/s, avg convert=-ms) builds=6 (avg build=0.3ms) parses=0 (0.0/s) heap=20MB",
+    "[CLAUDE c64617b9-198d-43a7-862a-03e83846c6bd] +643ms net claude GET /sessions/c64617b9-198d-43a7-862a-03e83846c6bd/history size=1807205 fetch=41ms decode=592ms",
+    "[CLAUDE c64617b9-198d-43a7-862a-03e83846c6bd] +1059ms history applied entries=331 live=false",
+    "[CLAUDE c64617b9-198d-43a7-862a-03e83846c6bd] +1069ms emit msgs=41 convert=9ms",
+    "[CLAUDE c64617b9-198d-43a7-862a-03e83846c6bd] +1512ms rows built msgs=41 rows=640 parses=33 build=288ms",
+    "[CLAUDE c64617b9-198d-43a7-862a-03e83846c6bd] +1811ms FIRST FRAME rows=544 heap=24MB"
+   ]
+  },
+  {
+   "label": "after open",
+   "java_kb": "33956",
+   "native_kb": "74980",
+   "total_pss_kb": "348135"
+  },
+  {
+   "label": "re-open",
+   "perf": [
+    "[CLAUDE c64617b9-198d-43a7-862a-03e83846c6bd] +0ms tap",
+    "[CLAUDE c64617b9-198d-43a7-862a-03e83846c6bd] +7ms request history",
+    "stream 19s: emits=1 (0.1/s, avg convert=1.8ms) builds=3 (avg build=1.4ms) parses=0 (0.0/s) heap=28MB",
+    "[CLAUDE c64617b9-198d-43a7-862a-03e83846c6bd] +333ms net claude GET /sessions/c64617b9-198d-43a7-862a-03e83846c6bd/history size=1807205 fetch=40ms decode=284ms",
+    "[CLAUDE c64617b9-198d-43a7-862a-03e83846c6bd] +627ms history applied entries=331 live=false",
+    "[CLAUDE c64617b9-198d-43a7-862a-03e83846c6bd] +635ms emit msgs=41 convert=7ms",
+    "[CLAUDE c64617b9-198d-43a7-862a-03e83846c6bd] +725ms rows built msgs=41 rows=640 parses=0 build=26ms",
+    "[CLAUDE c64617b9-198d-43a7-862a-03e83846c6bd] +927ms FIRST FRAME rows=544 heap=25MB"
+   ]
+  },
+  {
+   "label": "after re-open",
+   "java_kb": "32620",
+   "native_kb": "29164",
+   "total_pss_kb": "320315"
+  },
+  {
+   "label": "after 2 scroll passes",
+   "java_kb": "24548",
+   "native_kb": "31840",
+   "total_pss_kb": "313863"
+  }
+ ]
+}

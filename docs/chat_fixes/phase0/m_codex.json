@@ -1,0 +1,59 @@
+{
+ "chat": "Codex/Read each of these files",
+ "steps": [
+  {
+   "label": "empty app (25 s after cold start)",
+   "java_kb": "18236",
+   "native_kb": "40644",
+   "total_pss_kb": "288375"
+  },
+  {
+   "label": "open (cold)",
+   "perf": [
+    "[CODEX 01a24fbc-7086-7142-8297-9d9b24f70e05] +0ms tap",
+    "stream 35s: emits=0 (0.0/s, avg convert=-ms) builds=6 (avg build=0.0ms) parses=0 (0.0/s) heap=20MB",
+    "[CODEX 01a24fbc-7086-7142-8297-9d9b24f70e05] +65ms net codex thread/read size=1503 fetch=55ms decode=2ms",
+    "[CODEX 01a24fbc-7086-7142-8297-9d9b24f70e05] +311ms net codex skills/list size=34509 fetch=118ms decode=7ms",
+    "[CODEX 01a24fbc-7086-7142-8297-9d9b24f70e05] +432ms net codex thread/turns/list size=750103 fetch=254ms decode=111ms",
+    "[CODEX 01a24fbc-7086-7142-8297-9d9b24f70e05] +500ms history applied turns=20 pages=1 merge=false",
+    "[CODEX 01a24fbc-7086-7142-8297-9d9b24f70e05] +524ms net codex thread/queue/list size=56 fetch=23ms decode=0ms",
+    "[CODEX 01a24fbc-7086-7142-8297-9d9b24f70e05] +549ms emit msgs=40 convert=24ms",
+    "[CODEX 01a24fbc-7086-7142-8297-9d9b24f70e05] +874ms rows built msgs=40 rows=486 parses=38 build=253ms",
+    "[CODEX 01a24fbc-7086-7142-8297-9d9b24f70e05] +1176ms FIRST FRAME rows=371 heap=17MB"
+   ]
+  },
+  {
+   "label": "after open",
+   "java_kb": "26256",
+   "native_kb": "51564",
+   "total_pss_kb": "317516"
+  },
+  {
+   "label": "re-open",
+   "perf": [
+    "[CODEX 01a24fbc-7086-7142-8297-9d9b24f70e05] +0ms tap",
+    "stream 19s: emits=1 (0.1/s, avg convert=2.1ms) builds=3 (avg build=1.6ms) parses=0 (0.0/s) heap=29MB",
+    "[CODEX 01a24fbc-7086-7142-8297-9d9b24f70e05] +22ms net codex thread/read size=1503 fetch=14ms decode=1ms",
+    "[CODEX 01a24fbc-7086-7142-8297-9d9b24f70e05] +308ms net codex thread/turns/list size=750103 fetch=181ms decode=104ms",
+    "[CODEX 01a24fbc-7086-7142-8297-9d9b24f70e05] +321ms net codex skills/list size=34509 fetch=138ms decode=4ms",
+    "[CODEX 01a24fbc-7086-7142-8297-9d9b24f70e05] +331ms history applied turns=20 pages=1 merge=false",
+    "[CODEX 01a24fbc-7086-7142-8297-9d9b24f70e05] +342ms net codex thread/queue/list size=56 fetch=10ms decode=0ms",
+    "[CODEX 01a24fbc-7086-7142-8297-9d9b24f70e05] +366ms emit msgs=40 convert=23ms",
+    "[CODEX 01a24fbc-7086-7142-8297-9d9b24f70e05] +450ms rows built msgs=40 rows=486 parses=0 build=25ms",
+    "[CODEX 01a24fbc-7086-7142-8297-9d9b24f70e05] +674ms FIRST FRAME rows=371 heap=21MB"
+   ]
+  },
+  {
+   "label": "after re-open",
+   "java_kb": "29080",
+   "native_kb": "40596",
+   "total_pss_kb": "311126"
+  },
+  {
+   "label": "after 2 scroll passes",
+   "java_kb": "25904",
+   "native_kb": "31284",
+   "total_pss_kb": "313957"
+  }
+ ]
+}

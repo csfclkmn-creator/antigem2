@@ -1,0 +1,67 @@
+{
+ "chat": "OpenCode/Summarizing npm-lib",
+ "steps": [
+  {
+   "label": "empty app (25 s after cold start)",
+   "java_kb": "18196",
+   "native_kb": "40112",
+   "total_pss_kb": "289932"
+  },
+  {
+   "label": "open (cold)",
+   "perf": [
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +0ms tap",
+    "stream 35s: emits=0 (0.0/s, avg convert=-ms) builds=6 (avg build=0.2ms) parses=0 (0.0/s) heap=20MB",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +366ms net opencode GET /session/ses_db0438f27ffepTywwpg36cM2k3/message size=887395 fetch=184ms decode=174ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +388ms net opencode GET /session/ses_db0438f27ffepTywwpg36cM2k3/message size=50 fetch=21ms decode=0ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +399ms net opencode GET /session/active size=11 fetch=10ms decode=0ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +414ms net opencode GET /session/ses_db0438f27ffepTywwpg36cM2k3 size=447 fetch=14ms decode=0ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +533ms net opencode GET /session/ses_db0438f27ffepTywwpg36cM2k3/permission size=11 fetch=118ms decode=0ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +543ms net opencode GET /command size=442 fetch=59ms decode=0ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +560ms net opencode GET /session/ses_db0438f27ffepTywwpg36cM2k3/form size=11 fetch=26ms decode=0ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +883ms net opencode GET /skill size=214983 fetch=324ms decode=15ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +1407ms history applied items=197 pages=2 merge=false",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +1439ms emit msgs=42 convert=31ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +1765ms rows built msgs=42 rows=527 parses=40 build=257ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +2027ms FIRST FRAME rows=394 heap=21MB"
+   ]
+  },
+  {
+   "label": "after open",
+   "java_kb": "21096",
+   "native_kb": "39296",
+   "total_pss_kb": "317293"
+  },
+  {
+   "label": "re-open",
+   "perf": [
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +0ms tap",
+    "stream 19s: emits=1 (0.1/s, avg convert=1.9ms) builds=3 (avg build=0.5ms) parses=0 (0.0/s) heap=17MB",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +292ms net opencode GET /session/ses_db0438f27ffepTywwpg36cM2k3/message size=887395 fetch=166ms decode=117ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +310ms net opencode GET /session/ses_db0438f27ffepTywwpg36cM2k3/message size=50 fetch=16ms decode=0ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +321ms net opencode GET /session/active size=11 fetch=10ms decode=0ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +335ms net opencode GET /session/ses_db0438f27ffepTywwpg36cM2k3 size=447 fetch=13ms decode=0ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +345ms net opencode GET /session/ses_db0438f27ffepTywwpg36cM2k3/permission size=11 fetch=10ms decode=0ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +359ms net opencode GET /session/ses_db0438f27ffepTywwpg36cM2k3/form size=11 fetch=13ms decode=0ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +490ms net opencode GET /command size=442 fetch=16ms decode=0ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +577ms net opencode GET /skill size=214983 fetch=74ms decode=12ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +819ms history applied items=197 pages=2 merge=false",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +851ms emit msgs=42 convert=31ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +931ms rows built msgs=42 rows=527 parses=0 build=16ms",
+    "[OPENCODE ses_db0438f27ffepTywwpg36cM2k3] +1127ms FIRST FRAME rows=394 heap=24MB"
+   ]
+  },
+  {
+   "label": "after re-open",
+   "java_kb": "32096",
+   "native_kb": "33060",
+   "total_pss_kb": "320743"
+  },
+  {
+   "label": "after 2 scroll passes",
+   "java_kb": "25896",
+   "native_kb": "34240",
+   "total_pss_kb": "314514"
+  }
+ ]
+}

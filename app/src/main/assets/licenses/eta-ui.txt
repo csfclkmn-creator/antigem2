@@ -1,0 +1,15 @@
+AntiGem appearance and chat typography
+Adapted on 2026-12-15 from Eta by Mangi-11 and contributors.
+https://github.com/Mangi-11/Eta/tree/0fbbd4b0b1a3559815bbc3f2cb830db529775e95
+
+AppearanceSettings.kt, AgentAppTheme.kt, AppearanceSettingsScreen.kt,
+MarkdownStyle.kt and EtaFonts.kt were used to adapt the color selection,
+chat surfaces and typography to AntiGem's storage and rendering components.
+Distributed under the GNU General Public License version 3.
+The source tree includes the license and change details in docs/eta_ui_guide/PROGRESS.md.
+
+JetBrains Mono NL, copyright 2020 The JetBrains Mono Project Authors
+SIL Open Font License 1.1 (jetbrains-mono-OFL.txt)
+
+Miuix UI, copyright 2025–2026 compose-miuix-ui contributors
+Apache License 2.0 (miuix-Apache-2.0.txt)
