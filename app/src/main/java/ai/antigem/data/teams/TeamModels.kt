@@ -243,6 +243,14 @@ data class TeamChat(
     val lastReadSeq: Long = 0,
     /** Members held in this chat ("pause @Raj here"): skipped until released. */
     val holds: Set<String> = emptySet(),
+    /**
+     * The user's own chat this team works in (docs/teams/03-conversations.md § A team in a project chat): its agent
+     * answers here as one more speaker, under [projectName]. Null = a chat of the team's own.
+     */
+    val nativeChatId: String? = null,
+    /** That chat's agent (an [AgentKind] name), and the name its lines carry. */
+    val projectAgent: String? = null,
+    val projectName: String = "",
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis()
 )
@@ -267,7 +275,9 @@ data class ChatLine(
     val round: Long? = null,
     val createdAt: Long = System.currentTimeMillis(),
     val workSession: String? = null,
-    val workMs: Long = 0
+    val workMs: Long = 0,
+    /** The project chat's own message this line came from (never shown twice, see ProjectLink). */
+    val nativeId: String? = null
 )
 
 /** Everything that makes a member act (docs/teams/02-runtime.md § Letters and mailboxes). */

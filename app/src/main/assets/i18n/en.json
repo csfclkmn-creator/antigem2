@@ -13732,7 +13732,20 @@
     "desktopNav.noPrompts": "No prompts in this conversation yet.",
     "desktopNav.resizeSidebar": "Resize sidebar",
     "desktopNav.resizeInspector": "Resize workspace panel",
-    "desktopNav.done": "Done"
+    "desktopNav.done": "Done",
+    "teams.teamChatMenu.addATeamToThisChat": "Add a team to this chat…",
+    "teams.teamChatMenu.pickATeam": "Pick a team",
+    "teams.teamChatMenu.noTeamsYet": "You have no teams yet. Make one in Teams.",
+    "teams.teamChatMenu.openTheTeamsChat": "Open \"{name}\"",
+    "teams.teamChatMenu.removeTheTeamFromThisChat": "Remove the team from this chat",
+    "teams.teamChatMenu.theTeamIsInThisChat": "\"{name}\" is in this chat now",
+    "teams.teamChatMenu.couldNotAddTheTeam": "Could not add the team",
+    "teams.teamChat.withProjectAgent": "{name} is in this chat",
+    "teams.teamChat.theProjectAgent": "the project agent",
+    "teams.teamChat.projectCouldNotAnswer": "{name} could not answer: {error}",
+    "teams.teamChat.removeTheProjectChat": "Remove the project chat",
+    "teams.teamChat.earlierMessagesLeftOut": "…(earlier messages are left out; they stay in the project chat)",
+    "teams.teamChat.noAnswer": "no answer"
   },
   "notes": {
     "settings.language.aiOff": "Segmented button: the agent picks its reply language",
@@ -13747,6 +13760,19 @@
     "donate.ask.buyMomo": "Button that opens the donation page (buymemomo.com)",
     "donate.ask.brokeToo": "Joking answer to the donation request: never asks again",
     "donate.page.buyMeAMomo": "Name of the donation website (buymemomo.com): keep it as it is or write it the way people would recognise it",
-    "donate.page.shareText": "Text shared to a friend; keep the link"
+    "donate.page.shareText": "Text shared to a friend; keep the link",
+    "teams.teamChatMenu.addATeamToThisChat": "Chat ⋮ item: a team works in this chat from now on, its agent answering here with the members",
+    "teams.teamChatMenu.pickATeam": "Title of the dialog that picks which team works in this chat",
+    "teams.teamChatMenu.noTeamsYet": "Shown instead of the team list when the user has no teams",
+    "teams.teamChatMenu.openTheTeamsChat": "Chat ⋮ item of a chat a team works in: opens the team's chat, where everyone answers. {name} is the team's name",
+    "teams.teamChatMenu.removeTheTeamFromThisChat": "Chat ⋮ item: the team stops working in this chat (its lines stay)",
+    "teams.teamChatMenu.theTeamIsInThisChat": "Toast after a team joined this chat. {name} is the team's name",
+    "teams.teamChatMenu.couldNotAddTheTeam": "Toast when the team could not be added to this chat",
+    "teams.teamChat.withProjectAgent": "Team chat subtitle when a team works in one of the user's own chats: {name} is that chat's agent, like Claude Code",
+    "teams.teamChat.theProjectAgent": "Name of the user's own chat's agent in a team chat, when its name is not known",
+    "teams.teamChat.projectCouldNotAnswer": "Line in a team chat when the user's own agent failed its turn. {name} is the agent, {error} the reason",
+    "teams.teamChat.removeTheProjectChat": "Team chat ⋮ item: the team stops working in the user's own chat",
+    "teams.teamChat.earlierMessagesLeftOut": "First line of a team chat that joined a long chat: only the newest part was copied in",
+    "teams.teamChat.noAnswer": "Reason in a line that says an agent could not answer, when no reason was given"
   }
 }

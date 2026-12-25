@@ -30,8 +30,8 @@ Markdown go through one helper (temp file + rename) and are journaled in `growth
 
 | Table | Key columns |
 |---|---|
-| `chats` | id, kind (dm/group/team/side), title, memberIds, hostId, teamId, mutedUntil, notifyMode, createdAt |
-| `lines` | seq, chatId, speaker, text, replyTo, mentions, digest, taskRef, reactions, level, createdAt, round, workSession?, workMs |
+| `chats` | id, kind (dm/group/team/side), title, memberIds, hostId, teamId, mutedUntil, notifyMode, createdAt, nativeChatId?, projectAgent?, projectName |
+| `lines` | seq, chatId, speaker, text, replyTo, mentions, digest, taskRef, reactions, level, createdAt, round, workSession?, workMs, nativeId? |
 | `letters` | id, to, kind, chatId, taskId, from, text, refs, priority, rootId, createdAt, deliveredAt, settledAt |
 | `sessions` | id, memberId, agent, nativeChatId, dmModel?, dmEffort?, place, chatId, taskId, lastLineSeq, lastLifeSeq, setupHash, contextTokens, freshFrom, freshCount, archived, createdAt, lastTurnAt |
 | `turns` | id, sessionId, memberId, startedAt, endedAt, outcome, finalText, evidence (json), usage (json) |
@@ -49,6 +49,10 @@ Markdown go through one helper (temp file + rename) and are journaled in `growth
 Version 8 links each new member reply to its session and duration through `lines.workSession` and
 `lines.workMs` (default 0). The `chat_sessions` index on `sessions(chatId, archived, createdAt DESC, id)`
 supports paginated session history.
+Version 9 lets a chat work inside one of the user's own chats (03-conversations.md § A team in a project chat):
+`chats.nativeChatId` is that chat, `chats.projectAgent` / `chats.projectName` are its agent and the name its lines
+carry, and `lines.nativeId` is the project message a line came from, so nothing is copied in twice
+(`lines_native` index on `lines(chatId, nativeId)`).
 
 Redacted step previews are stored separately in the app’s no-backup directory in `team-work.db`, keyed by chat, session, line and step position. The group transcript, member prompts and history tools omit these details. Deleting the chat clears its previews.
 

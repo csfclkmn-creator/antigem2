@@ -223,6 +223,20 @@ class EngineRunner(private val app: Application, private val scope: CoroutineSco
     }
 
     /**
+     * The user's own chat on its agent, exactly as the chat screen would run it (docs/teams/03-conversations.md § A team in
+     * a project chat): no member persona, no `team_mcp`, the chat's own model, folder and tools. Its turns are the project
+     * agent's own turns; Teams only reads what it says.
+     */
+    fun attachPlain(agent: AgentKind, nativeId: String): EngineSession = when (agent) {
+        AgentKind.CLAUDE -> newClaude().also { it.selectConversation(nativeId) }.let { ClaudeSession(it, nativeId) }
+        AgentKind.CODEX -> newCodex().also { it.selectConversation(nativeId) }.let { CodexSession(it, nativeId) }
+        AgentKind.OPENCODE -> newOpenCode().also { it.selectConversation(nativeId) }.let { OpenCodeSession(it, nativeId) }
+        AgentKind.DSH -> newDsh().also { it.selectConversation(nativeId) }.let { DshSession(it, nativeId) }
+        AgentKind.AGY -> AgySession(vm, hub, nativeId, AgyHubClient.resolveModelEnum(vm.agyBackend.selectedModelId.value))
+        AgentKind.LOCAL -> error("On-device chats can't run a team")
+    }
+
+    /**
      * Applies any member changes (model, effort, persona/tools) to an already-live or re-attached session before its
      * next turn runs, so switching models or providers works seamlessly without losing the conversation.
      */

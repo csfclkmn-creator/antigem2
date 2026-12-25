@@ -66,6 +66,29 @@ the edge cases?"), exactly like a person in a meeting. That costs nothing extra 
 New lines since its last turn in this chat (final words + digests), the rolling summary if it was away > 40 lines, its
 life log since then, and the reason ("You were mentioned by the user", "Maya asked you", "The user asked everyone").
 
+## A team in a project chat
+
+A team can work **inside one of the user's own chats** instead of a chat of its own: the chat's ⋮ menu →
+**Add a team to this chat…** picks the team. From then on that chat has **one transcript** with everyone in it: the
+user, the team's members, and the chat's own agent, each line under its own name.
+
+- **The chat stays the agent's own chat.** Its turns run there with its own model, folder, tools and history
+  (`EngineRunner.attachPlain`: no member persona, no `team_mcp`). Teams only reads what it says, so a project keeps
+  everything the agent's transcript already gives it.
+- **One line per turn.** Each answer is copied in as one line under the agent's name (Claude Code, Codex, …), and a
+  line remembers the project message it came from (`lines.nativeId`), so reading the chat again never adds the same
+  words twice. An answer still coming in updates its one line instead of adding more.
+- **Who answers what.** A message in the team chat goes to the members as usual (the rules above) *and* to the project
+  agent, which answers in the project chat; its answer appears here. A message typed in the project chat itself reaches
+  the team too (the user's line is the same line, `ChatViewModel` → `ProjectLink.observe`).
+- **Joining** copies the project chat's newest 200 messages in, so the transcript is whole from the first day; older
+  ones stay in the project chat.
+- **Leaving** (the chat's ⋮ menu, either side) keeps the lines and stops the copying; the project chat is untouched.
+- Members read the project agent's lines as **information only**, labelled with its name, the same as a colleague's
+  line. It is not the user, and it is not a member: it has no persona, no tasks and no life log.
+- Not yet: a project agent *asking* a member for something through Teams (it has no team tools), and the project
+  agent's own tool steps in the transcript (only its words are copied).
+
 ## Side chats (members talking to each other)
 
 - Made by `message(to: "Lin", text)` from any member turn (DM, group, task). The core finds or opens the side chat of
